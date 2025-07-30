@@ -1,14 +1,20 @@
-import React from 'react';
-import AppRoutes from './routes/AppRoutes';
+import React from "react";
+import AppRoutes from "./routes/AppRoutes";
+import Header from "./components/Header";
+import { useLocation } from "react-router-dom";
 
-import './App.css';
+import "./App.css";
 
 function App() {
+  const location = useLocation();
+
+  const hideHeader =
+    location.pathname === "/login" || location.pathname === "/signup";
+
   return (
     <div className="App">
-      <div className="text-3xl font-bold">Heaeder</div>
+      {!hideHeader && <Header />}
       <AppRoutes />
-      <div className="text-3xl font-bold">Footer</div>
     </div>
   );
 }

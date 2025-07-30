@@ -1,0 +1,135 @@
+import React, { useEffect, useState, useRef } from "react";
+
+import { getPlaylist, removeTrackFromPlaylist } from "actions/playlist.actions";
+import { RootState } from "store/reducers";
+import { AppDispatch } from "store/index";
+
+import placeholder from "assets/images/playlist-placeholder.png";
+import { useSelector, useDispatch } from "react-redux";
+import { useParams } from "react-router-dom";
+import { IPlaylist } from "shared/types/playlist.dto";
+
+export default function Home() {
+  const dispatch = useDispatch<AppDispatch>();
+  const playlist: IPlaylist = useSelector(
+    (state: RootState) => state.playlist.playlist,
+  );
+  const loading: boolean = useSelector(
+    (state: RootState) => state.playlists.loading,
+  );
+
+  const { playlistId } = useParams<{ playlistId: string }>();
+
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    dispatch(getPlaylist(playlistId ? playlistId : ""));
+  }, [dispatch, playlistId]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpenMenuId(null);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const handleRemoveSong = (songId: string) => {
+    console.log("Remove: ", playlistId, songId);
+    if (playlistId) {
+      dispatch(removeTrackFromPlaylist(playlistId, songId));
+      setOpenMenuId(null);
+    }
+  };
+
+  return (
+    <div className="bg-gradient-to-b from-emerald-800 to-black min-h-screen text-white">
+      {loading ? (
+        <p className="text-white">Loading playlist...</p>
+      ) : (
+        <>
+          <div className="flex items-center gap-6 p-8">
+            <img
+              src={placeholder}
+              alt="Playlist Cover"
+              className="w-44 h-44 shadow-lg"
+            />
+            <div className="max-h-full">
+              <p className="uppercase text-sm font-semibold">Playlist</p>
+              <h1 className="text-5xl font-bold mt-2">{playlist.name}</h1>
+              <p className="text-sm text-gray-300 mt-2">
+                50 songs • 2 hr 30 min
+              </p>
+            </div>
+          </div>
+
+          <div className="px-8">
+            <button className="bg-green-500 hover:scale-105 transition transform rounded-full p-4 shadow-lg">
+              Play
+            </button>
+          </div>
+
+          <div className="mt-6 px-8">
+            <div className="grid grid-cols-4 gap-4 text-gray-400 border-b border-gray-700 pb-2 text-sm uppercase font-semibold">
+              <div>#</div>
+              <div>Title</div>
+              <div>Album</div>
+              <div className="text-right">Duration</div>
+            </div>
+
+            <div className="mt-2">
+              {playlist.songs?.map((song, index) => (
+                <div
+                  key={song.id}
+                  className="grid grid-cols-4 gap-4 py-3 border-b border-gray-800 hover:bg-gray-800 rounded transition relative"
+                >
+                  <div className="text-gray-400">{index + 1}</div>
+                  <div>
+                    <p className="font-medium text-white">{song.name}</p>
+                    <p className="text-sm text-gray-400">Ed Sheeran</p>
+                  </div>
+                  <div className="text-gray-400">Dulux</div>
+                  <div className="flex justify-end items-center gap-2 text-gray-400 relative">
+                    <span>03:45</span>
+
+                    {/* 3-dot menu */}
+                    <div className="relative">
+                      <button
+                        onClick={() =>
+                          setOpenMenuId((prev) =>
+                            prev === song.id ? null : song.id,
+                          )
+                        }
+                        className="p-1 hover:text-white"
+                      >
+                        ...
+                      </button>
+
+                      {openMenuId === song.id && (
+                        <div
+                          ref={menuRef}
+                          onClick={() => handleRemoveSong(song.id)}
+                          className="absolute right-0 mt-2 bg-zinc-800 text-sm rounded shadow-lg border border-zinc-700 z-50"
+                        >
+                          <button
+                            onClick={() => handleRemoveSong(song.id)}
+                            className="px-4 py-2 text-red-400 hover:bg-zinc-700 w-full text-left"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
