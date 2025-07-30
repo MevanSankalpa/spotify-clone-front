@@ -27,7 +27,6 @@ export const getPlaylist = (playlistId: string) => async (dispatch: any) => {
         songs {
           id
           name
-          possition
           images {
             url
             width
@@ -89,7 +88,6 @@ export const addTrackToPlaylist =
         songs {
           id
           name
-          possition
           images {
             url
             width
@@ -141,7 +139,6 @@ export const removeTrackFromPlaylist =
       ) {
         _id
         name
-        possition
         songs {
           id
           name
@@ -195,7 +192,6 @@ export const createPlaylist = (name: string) => async (dispatch: any) => {
         songs {
           id
           name
-          possition
           images {
             url
             width
