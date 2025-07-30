@@ -20,14 +20,14 @@ const AppRoutes: React.FC = () => {
       <Route
         path="/"
         element={
-          !isLoggedIn || !accessToken ? <Navigate to="/login" /> : <Home />
+          !isLoggedIn && !accessToken ? <Navigate to="/login" /> : <Home />
         }
       />
       <Route path="/login" element={<SignIn />} />
       <Route
         path="/playlist/:playlistId"
         element={
-          !isLoggedIn || !accessToken ? <Navigate to="/login" /> : <Playlist />
+          !isLoggedIn && !accessToken ? <Navigate to="/login" /> : <Playlist />
         }
       />
       <Route path="/signup" element={<SignUpPage />} />

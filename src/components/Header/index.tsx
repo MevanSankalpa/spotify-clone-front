@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import SpotifyLogo from "assets/images/spotify-placeholder.png";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "store/reducers";
@@ -25,6 +25,7 @@ const Header = () => {
   const { playlists } = useSelector((state: RootState) => state.playlists);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     dispatch(getPlaylists());
@@ -72,6 +73,7 @@ const Header = () => {
 
   const handleOnLogout = () => {
     dispatch(logout());
+    navigate('/');
   };
 
   return (
