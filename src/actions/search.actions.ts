@@ -4,6 +4,7 @@ import {
   SEARCH_SUCCESS,
   SEARCH_FAILURE,
 } from "actionTypes/search.types";
+import { getCookie } from "shared/utils";
 
 export const searchSongs = (queryStr: string) => async (dispatch: any) => {
   dispatch({ type: ASYNC_SEARCH });
@@ -13,6 +14,9 @@ export const searchSongs = (queryStr: string) => async (dispatch: any) => {
       searchSpotify(searchSongInput: { query: "${queryStr}" }) {
         id
         name
+        artist
+        duration
+        album
         images {
           url
           width
@@ -22,7 +26,7 @@ export const searchSongs = (queryStr: string) => async (dispatch: any) => {
     }
   `;
 
-  const token = localStorage.getItem("access_token");
+  const token = getCookie("access_token");
 
   try {
     const res = await axios.post(

@@ -5,6 +5,7 @@ import {
   SIGNUP_FAILURE,
   AUTH_LOGOUT,
 } from "actionTypes/auth.types";
+import { removeCookie, setCookie } from "shared/utils";
 
 export const signup =
   (name: string, email: string, password: string) => async (dispatch: any) => {
@@ -39,12 +40,13 @@ export const signup =
       });
 
       localStorage.setItem("access_token", data.access_token);
+      setCookie("access_token", data.access_token);
     } catch (error: any) {
       dispatch({
         type: SIGNUP_FAILURE,
         payload: error.response?.data?.errors?.[0]?.message || "Signup failed",
       });
-      localStorage.removeItem("access_token");
+      removeCookie("access_token");
     }
   };
 
@@ -80,17 +82,18 @@ export const login =
       });
 
       localStorage.setItem("access_token", data.access_token);
+      setCookie("access_token", data.access_token);
     } catch (error: any) {
       dispatch({
         type: SIGNUP_FAILURE,
         payload: error.response?.data?.errors?.[0]?.message || "Signin failed",
       });
       console.log("Error", error);
-      localStorage.removeItem("access_token");
+      removeCookie("access_token");
     }
   };
 
 export const logout = () => async (dispatch: any) => {
-  localStorage.removeItem("access_token");
+  removeCookie("access_token");
   dispatch({ type: AUTH_LOGOUT });
 };
