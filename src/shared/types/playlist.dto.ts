@@ -7,11 +7,16 @@ export interface IImage {
 export interface ISong {
   id: string;
   name: string;
-  images: IImage[];
+  possition: number;
+  artist: string;
+  album: string;
+  duration: number;
+  // images: IImage[] | undefined;
 }
 
 export interface IPlaylist {
-  _id: number;
+  _id: string;
   name: string;
+  description: string;
   songs: ISong[];
 }

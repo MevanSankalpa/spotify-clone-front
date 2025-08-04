@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import SpotifyLogo from "assets/images/spotify-placeholder.png";
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { useSelector, useDispatch } from "react-redux";
 import { RootState } from "store/reducers";
@@ -10,6 +11,7 @@ import { getPlaylists } from "actions/playlists.actions";
 import { addTrackToPlaylist } from "actions/playlist.actions";
 import { ISong } from "shared/types/playlist.dto";
 import { logout } from "actions/auth.actions";
+import { IPlaylist } from "shared/types/playlist.dto";
 
 const Header = () => {
   const [query, setQuery] = useState("");
@@ -18,6 +20,10 @@ const Header = () => {
 
   const dispatch = useDispatch<AppDispatch>();
 
+  const playlist: IPlaylist = useSelector(
+    (state: RootState) => state.playlist.playlist,
+  );
+
   const songs: ISong[] = useSelector((state: RootState) => state.search.songs);
   const loading: boolean = useSelector(
     (state: RootState) => state.search.loading,
@@ -25,6 +31,8 @@ const Header = () => {
   const { playlists } = useSelector((state: RootState) => state.playlists);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     dispatch(getPlaylists());
@@ -51,6 +59,8 @@ const Header = () => {
   };
 
   const handleAddToPlaylist = (listId: string, songId: string) => {
+    const currentPlaylist = playlist._id;
+
     const activeSong = songs.find((song) => song.id === activeSongId);
     if (activeSong) {
       dispatch(
@@ -59,9 +69,14 @@ const Header = () => {
           {
             id: activeSong.id,
             name: activeSong.name,
-            images: activeSong.images,
+            // The possition is set accordingly in the backend.
+            // 0 is sent as a dummy value.
+            possition: 0,
+            artist: activeSong.artist,
+            album: activeSong.album,
+            duration: activeSong.duration,
           },
-          listId,
+          currentPlaylist,
         ),
       );
     }
@@ -72,6 +87,7 @@ const Header = () => {
 
   const handleOnLogout = () => {
     dispatch(logout());
+    navigate("/");
   };
 
   return (

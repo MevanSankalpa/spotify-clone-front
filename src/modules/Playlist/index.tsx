@@ -1,6 +1,10 @@
 import React, { useEffect, useState, useRef } from "react";
 
-import { getPlaylist, removeTrackFromPlaylist } from "actions/playlist.actions";
+import {
+  getPlaylist,
+  reArrangeSong,
+  removeTrackFromPlaylist,
+} from "actions/playlist.actions";
 import { RootState } from "store/reducers";
 import { AppDispatch } from "store/index";
 
@@ -8,6 +12,7 @@ import placeholder from "assets/images/playlist-placeholder.png";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { IPlaylist } from "shared/types/playlist.dto";
+import { convertMsToReadable, sortByPosition, totalTime } from "shared/utils";
 
 export default function Home() {
   const dispatch = useDispatch<AppDispatch>();
@@ -16,6 +21,9 @@ export default function Home() {
   );
   const loading: boolean = useSelector(
     (state: RootState) => state.playlists.loading,
+  );
+  const loadingSongs: boolean = useSelector(
+    (state: RootState) => state.playlist.loadingSongs,
   );
 
   const { playlistId } = useParams<{ playlistId: string }>();
@@ -38,13 +46,20 @@ export default function Home() {
   }, []);
 
   const handleRemoveSong = (songId: string) => {
-    console.log("Remove: ", playlistId, songId);
     if (playlistId) {
       dispatch(removeTrackFromPlaylist(playlistId, songId));
       setOpenMenuId(null);
     }
   };
 
+  const handlePosition = (songId: string, position: number) => {
+    if (playlistId && 0 < position && position <= playlist.songs.length) {
+      dispatch(reArrangeSong(playlistId, songId, position));
+    }
+    setOpenMenuId(null);
+  };
+
+  const reArrangedSongList = sortByPosition(playlist.songs);
   return (
     <div className="bg-gradient-to-b from-emerald-800 to-black min-h-screen text-white">
       {loading ? (
@@ -61,7 +76,7 @@ export default function Home() {
               <p className="uppercase text-sm font-semibold">Playlist</p>
               <h1 className="text-5xl font-bold mt-2">{playlist.name}</h1>
               <p className="text-sm text-gray-300 mt-2">
-                50 songs • 2 hr 30 min
+                {`${reArrangedSongList.length} songs • ${totalTime(reArrangedSongList)}`}
               </p>
             </div>
           </div>
@@ -81,51 +96,71 @@ export default function Home() {
             </div>
 
             <div className="mt-2">
-              {playlist.songs?.map((song, index) => (
-                <div
-                  key={song.id}
-                  className="grid grid-cols-4 gap-4 py-3 border-b border-gray-800 hover:bg-gray-800 rounded transition relative"
-                >
-                  <div className="text-gray-400">{index + 1}</div>
-                  <div>
-                    <p className="font-medium text-white">{song.name}</p>
-                    <p className="text-sm text-gray-400">Ed Sheeran</p>
-                  </div>
-                  <div className="text-gray-400">Dulux</div>
-                  <div className="flex justify-end items-center gap-2 text-gray-400 relative">
-                    <span>03:45</span>
+              {loadingSongs ? (
+                <p className="text-white">Loading tracks...</p>
+              ) : (
+                reArrangedSongList?.map((song, index) => (
+                  <div
+                    key={song.id}
+                    className="grid grid-cols-4 gap-4 py-3 border-b border-gray-800 hover:bg-gray-800 rounded transition relative"
+                  >
+                    <div className="text-gray-400">{index + 1}</div>
+                    <div>
+                      <p className="font-medium text-white">{song.name}</p>
+                      <p className="text-sm text-gray-400">{song.artist}</p>
+                    </div>
+                    <div className="text-gray-400">{song.album}</div>
+                    <div className="flex justify-end items-center gap-2 text-gray-400 relative">
+                      <span>{convertMsToReadable(song.duration)}</span>
 
-                    {/* 3-dot menu */}
-                    <div className="relative">
-                      <button
-                        onClick={() =>
-                          setOpenMenuId((prev) =>
-                            prev === song.id ? null : song.id,
-                          )
-                        }
-                        className="p-1 hover:text-white"
-                      >
-                        ...
-                      </button>
-
-                      {openMenuId === song.id && (
-                        <div
-                          ref={menuRef}
-                          onClick={() => handleRemoveSong(song.id)}
-                          className="absolute right-0 mt-2 bg-zinc-800 text-sm rounded shadow-lg border border-zinc-700 z-50"
+                      {/* 3-dot menu */}
+                      <div className="relative">
+                        <button
+                          onClick={() =>
+                            setOpenMenuId((prev) =>
+                              prev === song.id ? null : song.id,
+                            )
+                          }
+                          className="p-1 hover:text-white"
                         >
-                          <button
-                            onClick={() => handleRemoveSong(song.id)}
-                            className="px-4 py-2 text-red-400 hover:bg-zinc-700 w-full text-left"
+                          ...
+                        </button>
+
+                        {openMenuId === song.id && (
+                          <div
+                            ref={menuRef}
+                            // onClick={() => handleRemoveSong(song.id)}
+                            className="absolute right-0 mt-2 bg-zinc-800 text-sm rounded shadow-lg border border-zinc-700 z-50"
                           >
-                            Remove
-                          </button>
-                        </div>
-                      )}
+                            <div
+                              onClick={() =>
+                                handlePosition(song.id, song.possition - 1)
+                              }
+                              className="px-4 py-2 text-white hover:bg-zinc-700 w-full text-left cursor-pointer"
+                            >
+                              Move Up
+                            </div>
+                            <div
+                              onClick={() =>
+                                handlePosition(song.id, song.possition + 1)
+                              }
+                              className="px-4 py-2 text-white hover:bg-zinc-700 w-full text-left cursor-pointer"
+                            >
+                              Move down
+                            </div>
+                            <div
+                              onClick={() => handleRemoveSong(song.id)}
+                              className="px-4 py-2 text-red-400 hover:bg-zinc-700 w-full text-left cursor-pointer"
+                            >
+                              Remove
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </>

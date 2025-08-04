@@ -8,9 +8,10 @@ import Playlist from "modules/Playlist";
 import Home from "modules/PlayLists";
 import SignUpPage from "modules/Signup";
 import { RootState } from "store/reducers";
+import { getCookie } from "shared/utils";
 
 const AppRoutes: React.FC = () => {
-  const accessToken = localStorage.getItem("access_token");
+  const accessToken = getCookie("access_token");
   const isLoggedIn = useSelector((state: RootState) => state.auth.isAuthUser);
 
   console.log("Auth", isLoggedIn, !isLoggedIn || !accessToken);

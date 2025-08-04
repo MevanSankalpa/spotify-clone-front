@@ -10,10 +10,14 @@ import {
   REMOVE_TRACK_FAILURE,
   ADD_PLAYLIST_SUCCESS,
   ADD_PLAYLIST_FAILURE,
+  REARRANGE_TRACK_SUCCESS,
+  REARRANGE_TRACK_FALIURE,
+  ASYNC_TRACK_SUCCESS,
 } from "actionTypes/playlist.types";
 import { logout } from "actions/auth.actions";
 import { ISong } from "shared/types/playlist.dto";
 import { getPlaylists } from "./playlists.actions";
+import { convertStrToValidStr, getCookie } from "shared/utils";
 
 export const getPlaylist = (playlistId: string) => async (dispatch: any) => {
   dispatch({ type: ASYNC_PLAYLIST });
@@ -23,10 +27,15 @@ export const getPlaylist = (playlistId: string) => async (dispatch: any) => {
       findOnePlaylist(id: "${playlistId}") {
         _id
         name
+        description
         userId
         songs {
           id
           name
+          possition
+          artist
+          album
+          duration
           images {
             url
             width
@@ -37,7 +46,7 @@ export const getPlaylist = (playlistId: string) => async (dispatch: any) => {
     }
   `;
 
-  const token = localStorage.getItem("access_token");
+  const token = getCookie("access_token");
 
   try {
     const response = await axios.post(
@@ -76,18 +85,25 @@ export const addTrackToPlaylist =
   (playlistId: string, song: ISong, currentListId: string | null) =>
   async (dispatch: any) => {
     dispatch({ type: ASYNC_TRACK });
+    const newStr = convertStrToValidStr(song.name);
+    console.log("New Str: ", newStr);
 
     const query = `
     mutation {
       addTrackToPlaylist(
         id: "${playlistId}",
-        song: { id: "${song.id}", name: "${song.name}" }
+        song: { id: "${song.id}", name: "${convertStrToValidStr(song.name)}", artist: "${convertStrToValidStr(song.artist)}", album: "${convertStrToValidStr(song.album)}", duration: ${song.duration}}
       ) {
         _id
         name
+        description
         songs {
           id
           name
+          possition
+          artist
+          album
+          duration
           images {
             url
             width
@@ -98,7 +114,7 @@ export const addTrackToPlaylist =
     }
   `;
 
-    const token = localStorage.getItem("access_token");
+    const token = getCookie("access_token");
 
     try {
       const res = await axios.post(
@@ -110,12 +126,15 @@ export const addTrackToPlaylist =
           },
         },
       );
-      console.log("ADD SONG: ", res.data.data);
 
       if (currentListId === playlistId) {
         dispatch({
           type: ADD_TRACK_SUCCESS,
           payload: res.data.data.addTrackToPlaylist,
+        });
+      } else {
+        dispatch({
+          type: ASYNC_TRACK_SUCCESS,
         });
       }
     } catch (error: any) {
@@ -139,9 +158,14 @@ export const removeTrackFromPlaylist =
       ) {
         _id
         name
+        description
         songs {
           id
           name
+          possition
+          artist
+          album
+          duration
           images {
             url
             width
@@ -152,7 +176,7 @@ export const removeTrackFromPlaylist =
     }
   `;
 
-    const token = localStorage.getItem("access_token");
+    const token = getCookie("access_token");
 
     try {
       const res = await axios.post(
@@ -179,19 +203,27 @@ export const removeTrackFromPlaylist =
     }
   };
 
-export const createPlaylist = (name: string) => async (dispatch: any) => {
-  dispatch({ type: ASYNC_PLAYLIST });
+export const createPlaylist =
+  (playlist: { name: string; description: string }) =>
+  async (dispatch: any) => {
+    dispatch({ type: ASYNC_PLAYLIST });
 
-  const query = `
+    const query = `
     mutation {
       createPlaylist(createPlaylistInput: {
-        name: "${name}"
+        name: "${playlist.name}",
+        description: "${playlist.description}"
       }) {
         _id
         name
+        description
         songs {
           id
           name
+          possition
+          artist
+          album
+          duration
           images {
             url
             width
@@ -202,31 +234,92 @@ export const createPlaylist = (name: string) => async (dispatch: any) => {
     }
   `;
 
-  const token = localStorage.getItem("access_token");
+    const token = getCookie("access_token");
 
-  try {
-    const res = await axios.post(
-      "http://localhost:3000/graphql",
-      { query },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
+    try {
+      const res = await axios.post(
+        "http://localhost:3000/graphql",
+        { query },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
         },
-      },
-    );
+      );
 
-    dispatch({
-      type: ADD_PLAYLIST_SUCCESS,
-      payload: res.data.data.createPlaylist,
-    });
+      dispatch({
+        type: ADD_PLAYLIST_SUCCESS,
+        payload: res.data.data.createPlaylist,
+      });
 
-    dispatch(getPlaylists());
-  } catch (error: any) {
-    dispatch({
-      type: ADD_PLAYLIST_FAILURE,
-      payload:
-        error.response?.data?.errors?.[0]?.message ||
-        "Failed to create playlist",
-    });
-  }
-};
+      dispatch(getPlaylists());
+    } catch (error: any) {
+      dispatch({
+        type: ADD_PLAYLIST_FAILURE,
+        payload:
+          error.response?.data?.errors?.[0]?.message ||
+          "Failed to create playlist",
+      });
+    }
+  };
+
+export const reArrangeSong =
+  (playlistId: string, songId: string, possition: number) =>
+  async (dispatch: any) => {
+    dispatch({ type: ASYNC_TRACK });
+
+    const query = `
+    mutation {
+      reArrangeSongs(
+        id: "${playlistId}",
+        songId: "${songId}",
+        possition: ${possition}
+      ) {
+        _id
+        name
+        description
+        songs {
+          id
+          name
+          artist
+          album
+          duration
+          possition
+          images {
+            url
+            width
+            height
+          }
+        }
+      }
+    }
+  `;
+
+    const token = getCookie("access_token");
+
+    try {
+      const res = await axios.post(
+        "http://localhost:3000/graphql",
+        { query },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      dispatch({
+        type: REARRANGE_TRACK_SUCCESS,
+        payload: res.data.data.reArrangeSongs,
+      });
+
+      dispatch(getPlaylists());
+    } catch (error: any) {
+      dispatch({
+        type: REARRANGE_TRACK_FALIURE,
+        payload:
+          error.response?.data?.errors?.[0]?.message ||
+          "Failed to move the song.",
+      });
+    }
+  };

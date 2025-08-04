@@ -5,6 +5,7 @@ import {
   GET_PLAYLISTS_SUCCESS,
 } from "actionTypes/playlists.types";
 import { logout } from "actions/auth.actions";
+import { getCookie, removeCookie } from "shared/utils";
 
 export const getPlaylists = () => async (dispatch: any) => {
   dispatch({ type: ASYNC_PLAYLISTS });
@@ -14,10 +15,15 @@ export const getPlaylists = () => async (dispatch: any) => {
       playlists {
         _id
         name
+        description
         userId
         songs {
           id
           name
+          possition
+          artist
+          album
+          duration
           images {
             url
             width
@@ -28,7 +34,7 @@ export const getPlaylists = () => async (dispatch: any) => {
     }
   `;
 
-  const token = localStorage.getItem("access_token");
+  const token = getCookie("access_token");
 
   try {
     const response = await axios.post(
@@ -61,6 +67,6 @@ export const getPlaylists = () => async (dispatch: any) => {
         error.response?.data?.errors?.[0]?.message ||
         "Error in fetching playlists",
     });
-    localStorage.removeItem("access_token");
+    removeCookie("access_token");
   }
 };

@@ -17,16 +17,25 @@ const PlaylistListPage = () => {
   );
 
   const [showModal, setShowModal] = useState(false);
-  const [playlistName, setPlaylistName] = useState("");
+  const [form, setForm] = useState({ name: "", description: "" });
 
   useEffect(() => {
     dispatch(getPlaylists());
   }, [dispatch]);
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
   const handleCreate = () => {
-    if (playlistName.trim()) {
-      dispatch(createPlaylist(playlistName.trim()));
-      setPlaylistName("");
+    if (form.name.trim() && form.description.trim()) {
+      dispatch(
+        createPlaylist({
+          name: form.name.trim(),
+          description: form.description.trim(),
+        }),
+      );
+      setForm({ name: "", description: "" });
       setShowModal(false);
     }
   };
@@ -47,9 +56,7 @@ const PlaylistListPage = () => {
                 className="bg-zinc-800 hover:bg-zinc-700 p-4 rounded-lg shadow-md transition duration-200 cursor-pointer"
               >
                 <h2 className="text-lg font-semibold">{playlist.name}</h2>
-                <p className="text-sm text-gray-400">
-                  The dummy playlist description.
-                </p>
+                <p className="text-sm text-gray-400">{playlist.description}</p>
               </Link>
             ))}
 
@@ -71,10 +78,20 @@ const PlaylistListPage = () => {
             <h2 className="text-xl font-semibold mb-4">Create Playlist</h2>
             <input
               type="text"
-              value={playlistName}
-              onChange={(e) => setPlaylistName(e.target.value)}
+              value={form.name}
+              onChange={handleChange}
+              name="name"
+              required
               placeholder="Playlist Name"
               className="w-full p-2 rounded bg-zinc-700 text-white outline-none"
+            />
+            <input
+              type="text"
+              value={form.description}
+              name="description"
+              onChange={handleChange}
+              placeholder="Description"
+              className="w-full p-2 rounded bg-zinc-700 text-white outline-none mt-[10px]"
             />
             <div className="flex justify-end gap-2 mt-4">
               <button
