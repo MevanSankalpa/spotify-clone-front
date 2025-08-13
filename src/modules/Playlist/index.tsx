@@ -4,13 +4,13 @@ import {
   getPlaylist,
   reArrangeSong,
   removeTrackFromPlaylist,
-} from "actions/playlist.actions";
-import { RootState } from "store/reducers";
+} from "features/playlist/playlist.thunk";
+import { RootState } from "store";
 import { AppDispatch } from "store/index";
 
 import placeholder from "assets/images/playlist-placeholder.png";
 import { useSelector, useDispatch } from "react-redux";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { IPlaylist } from "shared/types/playlist.dto";
 import { convertMsToReadable, sortByPosition, totalTime } from "shared/utils";
 
@@ -26,14 +26,16 @@ export default function Home() {
     (state: RootState) => state.playlist.loadingSongs,
   );
 
+  const navigate = useNavigate();
+
   const { playlistId } = useParams<{ playlistId: string }>();
 
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    dispatch(getPlaylist(playlistId ? playlistId : ""));
-  }, [dispatch, playlistId]);
+    dispatch(getPlaylist({ playlistId: playlistId ? playlistId : "", navigate: (path: string) => {}}) as unknown as AppDispatch);
+  }, [dispatch, playlistId, navigate]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -47,14 +49,14 @@ export default function Home() {
 
   const handleRemoveSong = (songId: string) => {
     if (playlistId) {
-      dispatch(removeTrackFromPlaylist(playlistId, songId));
+      dispatch(removeTrackFromPlaylist({playlistId, songId, navigate}));
       setOpenMenuId(null);
     }
   };
 
   const handlePosition = (songId: string, position: number) => {
     if (playlistId && 0 < position && position <= playlist.songs.length) {
-      dispatch(reArrangeSong(playlistId, songId, position));
+      dispatch(reArrangeSong({playlistId, songId, position: position, navigate}));
     }
     setOpenMenuId(null);
   };
@@ -134,7 +136,7 @@ export default function Home() {
                           >
                             <div
                               onClick={() =>
-                                handlePosition(song.id, song.possition - 1)
+                                handlePosition(song.id, song.position - 1)
                               }
                               className="px-4 py-2 text-white hover:bg-zinc-700 w-full text-left cursor-pointer"
                             >
@@ -142,7 +144,7 @@ export default function Home() {
                             </div>
                             <div
                               onClick={() =>
-                                handlePosition(song.id, song.possition + 1)
+                                handlePosition(song.id, song.position + 1)
                               }
                               className="px-4 py-2 text-white hover:bg-zinc-700 w-full text-left cursor-pointer"
                             >

@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { getPlaylists } from "actions/playlists.actions";
-import { createPlaylist } from "actions/playlist.actions";
-import { RootState } from "store/reducers";
+import { fetchPlaylists } from "features/playlists/playlists.thunk";
+import { createPlaylist } from "features/playlist/playlist.thunk";
+import { RootState } from "store";
 import { AppDispatch } from "store/index";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { IPlaylist } from "shared/types/playlist.dto";
 
 const PlaylistListPage = () => {
@@ -15,13 +15,14 @@ const PlaylistListPage = () => {
   const loading: boolean = useSelector(
     (state: RootState) => state.playlists.loading,
   );
+  const navigate = useNavigate();
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: "", description: "" });
 
   useEffect(() => {
-    dispatch(getPlaylists());
-  }, [dispatch]);
+    dispatch(fetchPlaylists(navigate));
+  }, [dispatch, navigate]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -30,10 +31,10 @@ const PlaylistListPage = () => {
   const handleCreate = () => {
     if (form.name.trim() && form.description.trim()) {
       dispatch(
-        createPlaylist({
+        createPlaylist({playlist:{
           name: form.name.trim(),
           description: form.description.trim(),
-        }),
+        }, navigate}),
       );
       setForm({ name: "", description: "" });
       setShowModal(false);

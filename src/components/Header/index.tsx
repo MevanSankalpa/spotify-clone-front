@@ -4,13 +4,12 @@ import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 
 import { useSelector, useDispatch } from "react-redux";
-import { RootState } from "store/reducers";
+import { RootState } from "store";
 import { AppDispatch } from "store/index";
-import { searchSongs } from "actions/search.actions";
-import { getPlaylists } from "actions/playlists.actions";
-import { addTrackToPlaylist } from "actions/playlist.actions";
-import { ISong } from "shared/types/playlist.dto";
-import { logout } from "actions/auth.actions";
+import { searchSongs } from "features/search/search.thunk";
+import { fetchPlaylists } from "features/playlists/playlists.thunk";
+import { addTrackToPlaylist } from "features/playlist/playlist.thunk";
+import { logoutThunk } from "features/auth/auth.thunk";
 import { IPlaylist } from "shared/types/playlist.dto";
 
 const Header = () => {
@@ -24,7 +23,7 @@ const Header = () => {
     (state: RootState) => state.playlist.playlist,
   );
 
-  const songs: ISong[] = useSelector((state: RootState) => state.search.songs);
+  const songs = useSelector((state: RootState) => state.search.songs);
   const loading: boolean = useSelector(
     (state: RootState) => state.search.loading,
   );
@@ -35,8 +34,8 @@ const Header = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    dispatch(getPlaylists());
-  }, [dispatch]);
+    dispatch(fetchPlaylists(navigate));
+  }, [dispatch, navigate]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -59,24 +58,24 @@ const Header = () => {
   };
 
   const handleAddToPlaylist = (listId: string, songId: string) => {
-    const currentPlaylist = playlist._id;
+    const currentPlaylist = playlist ? playlist._id : "";
 
     const activeSong = songs.find((song) => song.id === activeSongId);
     if (activeSong) {
       dispatch(
-        addTrackToPlaylist(
-          listId,
-          {
+        addTrackToPlaylist({
+          playlistId: listId,
+          song: {
             id: activeSong.id,
             name: activeSong.name,
-            // The possition is set accordingly in the backend.
+            // The position is set accordingly in the backend.
             // 0 is sent as a dummy value.
-            possition: 0,
+            position: 0,
             artist: activeSong.artist,
             album: activeSong.album,
             duration: activeSong.duration,
           },
-          currentPlaylist,
+          currentListId: currentPlaylist,}
         ),
       );
     }
@@ -86,8 +85,8 @@ const Header = () => {
   };
 
   const handleOnLogout = () => {
-    dispatch(logout());
-    navigate("/");
+    dispatch(logoutThunk(navigate));
+    // navigate("/");
   };
 
   return (

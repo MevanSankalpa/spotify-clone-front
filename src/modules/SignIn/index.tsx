@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import spotifyLogo from "assets/images/spotify-placeholder.png";
 
 import { useDispatch, useSelector } from "react-redux";
-import { login } from "actions/auth.actions";
+import { loginThunk } from "features/auth/auth.thunk";
 import { AppDispatch } from "store/index";
 import { Link } from "react-router-dom";
 
@@ -22,7 +22,7 @@ export default function SignIn() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    dispatch(login(form.email, form.password));
+    dispatch(loginThunk({email: form.email, password: form.password}));
   };
 
   useEffect(() => {

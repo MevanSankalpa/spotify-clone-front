@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import spotifyLogo from "assets/images/spotify-placeholder.png";
 
 import { useDispatch, useSelector } from "react-redux";
-import { signup } from "actions/auth.actions";
+import { signupThunk } from "features/auth/auth.thunk";
 import { AppDispatch } from "store/index";
 import { Link } from "react-router-dom";
 
@@ -23,7 +23,7 @@ export default function SignUpPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    dispatch(signup(form.name, form.email, form.password));
+    dispatch(signupThunk(form));
   };
 
   useEffect(() => {
@@ -51,7 +51,7 @@ export default function SignUpPage() {
           />
           <input
             type="text"
-            placeholder="Username"
+            placeholder="Email"
             value={form.email}
             name="email"
             onChange={handleChange}

@@ -16,7 +16,7 @@ export function convertStrToValidStr(str: string) {
 
 // Arrange songs in ascending order according to its position
 export function sortByPosition(arr: ISong[]) {
-  return [...arr].sort((a, b) => a.possition - b.possition);
+  return [...arr].sort((a, b) => a.position - b.position);
 }
 
 // Calculate the total time of songs and convert it to the readable format

@@ -7,7 +7,7 @@ export interface IImage {
 export interface ISong {
   id: string;
   name: string;
-  possition: number;
+  position: number;
   artist: string;
   album: string;
   duration: number;
